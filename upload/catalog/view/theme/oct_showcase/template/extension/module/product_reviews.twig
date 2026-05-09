@@ -1,0 +1,376 @@
+{% if position == "column_left" or position == "column_right" %}
+  <div class="content-block p-0 overflow-hidden with-border position-relative">
+    <div class="sc-column-title fsz-20 fw-700 dark-text">{{ heading_title }}</div>
+    <div id="sc-column-last-reviews-{{ module }}" class="sc-column-last-reviews">
+      {% for review in reviews %}
+        <div class="sc-last-reviews-item" itemscope itemtype="https://schema.org/Review">
+          <div class="p-3 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start">
+              <div 
+class="sc-product-content-reviews-item-info">
+                <div class="sc-last-reviews-author d-flex align-items-center">
+                  <a href="{{ review.href }}" itemprop="url">
+                    <img src="{{ review.thumb }}"{% if oct_lazyload is defined and oct_lazyload %} data-srcset="{{ review.thumb }} 100w" srcset="{{ oct_lazy_image }} 100w" sizes="100vw" class="oct-lazy"{% endif %} alt="{{ review.name }}" width="{{ setting.width }}" height="{{ setting.height }}" />
+       
+                  </a>
+                  <div class="sc-last-reviews-author-info ps-3">
+                    <div class="sc-last-reviews-author-name fw-600 dark-text mb-1" itemprop="author">{{ review.author }}</div>
+                    <meta itemprop="datePublished" content="{{ review.date_iso }}">
+                  
+  <div class="sc-last-reviews-date fsz-12">{{ review.date_added }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="sc-product-content-reviews-rating-stars d-flex align-items-center br-4">
+                <div class="sc-module-rating-stars d-flex align-items-center">
+         
+          <div itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
+                    <meta itemprop="worstRating" content="1">
+                    <meta itemprop="ratingValue" content="{{ review.rating }}">
+                    <meta itemprop="bestRating" content="5">
+                    
+ {% if review.rating %}
+                    {% for i in 1..5 %}
+                      {% if review.rating < i %}
+                       <span class="sc-module-rating-star">☆</span>
+    {% else %}
+      <span class="sc-module-rating-star sc-module-rating-star-is">★</span>
+       
+                {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                  </div>
+                </div>
+     
+          </div>
+            </div>
+            <a href="{{ review.href }}" class="sc-last-reviews-title fw-700 fsz-14 dark-text mt-3 mb-2">
+              <span itemprop="itemReviewed" itemscope itemtype="https://schema.org/Product">
+                <span itemprop="name">{{ review.name }}</span>
+              </span>
+        
+      </a>
+            <div class="sc-product-content-reviews-item-text fsz-12" itemprop="reviewBody">{{ review.text }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <script type="text/javascript">
+      document.addEventListener('DOMContentLoaded', function() {
+        const sliderEl = document.getElementById('sc-column-last-reviews-{{ module }}');
+ if (!sliderEl) return;
+        
+        // Додаємо прелоадер поки слайдер завантажується
+        const loader = document.createElement('div');
+ loader.className = 'slider-loader';
+        loader.innerHTML = '<div class="spinner"></div>';
+        sliderEl.parentNode.insertBefore(loader, sliderEl.nextSibling);
+        
+        function initSlider{{ module }}() {
+          try {
+            $('#sc-column-last-reviews-{{ module }}').slick({
+              dots: false,
+              infinite: false,
+              prevArrow: '<button type="button" class="slick-slider-btn slick-slider-btn-prev sc-btn sc-btn-outline sc-btn-outline-secondary sc-btn-with-icon br-4 overflow-hidden d-flex align-items-center justify-content-center" aria-label="Previous"><span class="sc-btn-icon"></span></button>',
+   
+            nextArrow: '<button type="button" class="slick-slider-btn slick-slider-btn-next sc-btn sc-btn-outline sc-btn-outline-secondary sc-btn-with-icon br-4 overflow-hidden d-flex align-items-center justify-content-center" aria-label="Next"><span class="sc-btn-icon"></span></button>',
+              slidesToShow: 1,
+              lazyLoad: 'ondemand',
+              responsive: [
+                {
+             
+      breakpoint: 768,
+                  settings: {
+                    slidesToShow: 1
+                  }
+                }
+              ]
+      
+       });
+            
+            // Видаляємо прелоадер коли слайдер ініціалізований
+            const loader = document.querySelector('.slider-loader');
+ if (loader) loader.remove();
+          } catch(e) {
+            console.error('Slick slider error: ', e);
+ // Резервний варіант, якщо слайдер не ініціалізовано
+            sliderEl.className += ' slider-fallback';
+ // Видаляємо прелоадер якщо виникла помилка
+            const loader = document.querySelector('.slider-loader');
+ if (loader) loader.remove();
+          }
+        }
+        
+        if (typeof $.fn.slick === 'undefined') {
+          const script = document.createElement('script');
+          script.async = true; 
+ script.src = 'catalog/view/javascript/slick/slick.min.js';
+          script.onload = function() {
+            initSlider{{ module }}();
+ };
+          script.onerror = function() {
+            console.error('Failed to load Slick Slider');
+ // Резервний варіант, якщо не вдалося завантажити слайдер
+            sliderEl.className += ' slider-fallback';
+ const loader = document.querySelector('.slider-loader');
+            if (loader) loader.remove();
+          };
+          document.head.appendChild(script);
+        } else {
+          initSlider{{ module }}();
+ }
+      });
+    </script>
+    <style>
+      /* Плавне відображення слайдера */
+      .sc-column-last-reviews {
+        opacity: 0;
+ transition: opacity 0.3s;
+        min-height: 200px; 
+      }
+      .sc-column-last-reviews.slick-initialized {
+        opacity: 1;
+ }
+      /* Стилі для прелоадера */
+      .slider-loader {
+        display: flex;
+ justify-content: center;
+        padding: 10px 0;
+      }
+      .spinner {
+        width: 24px;
+ height: 24px;
+        border: 3px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top-color: #0063f7;
+        animation: spin 1s ease-in-out infinite;
+ }
+      @keyframes spin {
+        to { transform: rotate(360deg);
+ }
+      }
+      /* Резервний стиль для випадку збою слайдера */
+      .slider-fallback .sc-last-reviews-item {
+        display: block !important;
+ margin-bottom: 15px !important;
+      }
+      /* Резервні стилі для зірочок якщо спрайт відсутній */
+      .sc-module-rating-star-fallback {
+        font-size: 14px;
+ color: #ccc;
+      }
+      .sc-module-rating-star-is-fallback {
+        color: #FFD700;
+ }
+       @media (max-width: 576px) {
+    .review-thumb {
+      width: 40px;
+ height: 40px;
+    }
+    
+    .sc-product-content-reviews-item-info {
+      flex-direction: column;
+ }
+    
+    .sc-last-reviews-author {
+      flex-direction: column;
+      align-items: flex-start;
+ }
+    
+    .sc-last-reviews-author-info {
+      padding-left: 0 !important;
+      padding-top: 10px;
+ }
+    
+    .review-author, .review-date {
+      font-size: 12px;
+ }
+  }
+    </style>
+  </div>
+{% else %}
+  <div class="box-main mb-4" itemscope itemtype="https://schema.org/ItemList">
+    <meta itemprop="name" content="{{ heading_title }}">
+    <div class="sc-module-header fsz-22 dark-text fw-700 mt-3 mb-4">
+      {{ heading_title }}
+    </div>
+    <div class="row">
+      {% for review in reviews %}
+        <div class="col-md-4 col-sm-6 col-12 mb-4" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <meta itemprop="position" content="{{ loop.index }}">
+         
+  <div class="review-item p-3" itemscope itemtype="https://schema.org/Review">
+            <div class="d-flex justify-content-between mb-2">
+              <div class="d-flex">
+                <a href="{{ review.href }}" class="me-3" itemprop="url">
+                  <img src="{{ review.thumb }}"{% if oct_lazyload is defined and oct_lazyload %} data-srcset="{{ review.thumb }} 100w" srcset="{{ oct_lazy_image }} 100w" sizes="100vw" class="oct-lazy"{% endif %} alt="{{ review.name }}" 
+ class="review-thumb" width="{{ setting.width }}" height="{{ setting.height }}" />
+                </a>
+                <div>
+                  <div class="review-author fw-600 dark-text" itemprop="author">{{ review.author }}</div>
+                  <meta itemprop="datePublished" content="{{ review.date_iso }}">
+               
+    <div class="review-date fsz-12 text-muted">{{ review.date_added }}</div>
+                </div>
+              </div>
+              <div class="review-rating">
+                <div itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
+                  <meta itemprop="worstRating" content="1">
+        
+           <meta itemprop="ratingValue" content="{{ review.rating }}">
+                  <meta itemprop="bestRating" content="5">
+                  {% if review.rating %}
+                    {% for i in 1..5 %}
+                    
+   {% if review.rating < i %}
+                        <span class="sc-module-rating-star"></span>
+                      {% else %}
+                        <span class="sc-module-rating-star sc-module-rating-star-is"></span>
+                  
+     {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          
+   <a href="{{ review.href }}" class="review-product-name fw-bold d-block mb-2">
+              <span itemprop="itemReviewed" itemscope itemtype="https://schema.org/Product">
+                <span itemprop="name">{{ review.name }}</span>
+              </span>
+            </a>
+            <div class="review-text" itemprop="reviewBody">{{ review.text }}</div>
+          </div>
+   
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <style>
+    .review-item {
+      background: #fff;
+ border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: relative;
+      height: 100%;
+ }
+    .review-thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+ border: 1px solid #eee;
+      border-radius: 3px;
+    }
+    .review-author {
+      font-size: 14px;
+ line-height: 1.2;
+    }
+    .review-date {
+      font-size: 12px;
+      color: #999;
+ }
+    .review-product-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #333;
+      text-decoration: none;
+ transition: color 0.2s;
+      display: block;
+    }
+    .review-product-name:hover {
+      color: #0063f7;
+ }
+    .review-text {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.4;
+      overflow: hidden;
+ text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+    .review-rating {
+      display: flex;
+ align-items: center;
+    }
+    .sc-module-rating-star {
+      font-size: 16px;
+  color: #ccc;
+  width: auto;
+ height: auto;
+  display: inline-block;
+  background: none !important;
+}
+.sc-module-rating-star-is {
+  color: #FFD700 !important;
+ }
+    /* Резервні стилі для зірочок якщо спрайт відсутній */
+    .sc-module-rating-star-fallback {
+      font-size: 14px;
+ color: #ccc;
+    }
+    .sc-module-rating-star-is-fallback {
+      color: #FFD700;
+ }
+    @media (max-width: 576px) {
+    .review-thumb {
+      width: 40px;
+ height: 40px;
+    }
+    
+    .sc-product-content-reviews-item-info {
+      flex-direction: column;
+ }
+    
+    .sc-last-reviews-author {
+      flex-direction: column;
+      align-items: flex-start;
+ }
+    
+    .sc-last-reviews-author-info {
+      padding-left: 0 !important;
+      padding-top: 10px;
+ }
+    
+    .review-author, .review-date {
+      font-size: 12px;
+ }
+  }
+  </style>
+{% endif %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Перевірка, чи відображаються зірочки
+    const stars = document.querySelectorAll('.sc-module-rating-star, .rating-star');
+    if (stars.length > 0) {
+      setTimeout(function() {
+        stars.forEach(function(star) {
+          const computedStyle = getComputedStyle(star);
+          // Якщо немає фону або розмір елемента малий, символ не відображається
+          if (!computedStyle.backgroundImage || 
+    
+           computedStyle.backgroundImage === 'none' || 
+              parseInt(computedStyle.width) < 5) {
+            
+            // Додати Unicode символи зірочок
+            if (star.classList.contains('sc-module-rating-star-is') || 
+                !star.classList.contains('empty')) {
+         
+         star.innerHTML = '★';
+              star.style.color = '#FFD700'; // Золотий колір
+            } else {
+              star.innerHTML = '☆';
+              star.style.color = '#ccc'; // Сірий колір
+            }
+            star.style.fontSize 
+ = '16px';
+            star.style.width = 'auto';
+            star.style.height = 'auto';
+            star.style.background = 'none';
+          }
+        });
+ }, 500); // Маленька затримка для перевірки після завантаження стилів
+    }
+  });
+</script>
